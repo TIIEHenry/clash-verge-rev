@@ -17,6 +17,10 @@ use std::{
 use tokio::{fs, time::timeout};
 use tristr::alias::String;
 
+#[path = "backup_assets.rs"]
+mod portable;
+pub(crate) use portable::{extract_portable_backup, validate_portable_backup};
+
 const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 const TIMEOUT_UPLOAD: u64 = 300;
@@ -269,6 +273,8 @@ fn parse_webdav_list(xml: &str) -> Result<Vec<ListEntity>, reqwest_dav::Error> {
 }
 
 pub async fn create_backup() -> Result<(String, PathBuf), Error> {
+    let _profiles_guard = crate::config::profiles::PROFILE_WRITE_LOCK.lock().await;
+    let bindings = crate::config::webdav_sync::export_portable_bindings().await?;
     let now = chrono::Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
     let zip_file_name: String = format!("{OS}-backup-{now}.zip").into();
     let zip_path = temp_dir().join(zip_file_name.as_str());
@@ -277,9 +283,22 @@ pub async fn create_backup() -> Result<(String, PathBuf), Error> {
     let file = AsyncHandler::spawn_blocking(move || std::fs::File::create(&value)).await??;
     let mut archive = BackupWriter::new(file)?;
 
-    if let Ok(mut entries) = fs::read_dir(dirs::app_profiles_dir()?).await {
+    let profiles_root = dirs::app_profiles_dir()?;
+    anyhow::ensure!(
+        !fs::symlink_metadata(&profiles_root).await?.file_type().is_symlink(),
+        "Backup profiles cannot be a symbolic link"
+    );
+    if let Ok(mut entries) = fs::read_dir(&profiles_root).await {
         while let Some(entry) = entries.next_entry().await? {
             let path = entry.path();
+            if path.file_name().and_then(|name| name.to_str()) == Some("webdav-sync-bindings.json") {
+                continue;
+            }
+            let metadata = fs::symlink_metadata(&path).await?;
+            anyhow::ensure!(
+                !metadata.file_type().is_symlink(),
+                "Backup profile assets cannot contain symbolic links"
+            );
             if path.is_file() {
                 let file_name_os = entry.file_name();
                 let file_name = file_name_os
@@ -291,6 +310,7 @@ pub async fn create_backup() -> Result<(String, PathBuf), Error> {
             }
         }
     }
+    portable::append_sync_assets(&mut archive, &profiles_root, bindings)?;
 
     archive
         .start_file(dirs::CLASH_CONFIG)?

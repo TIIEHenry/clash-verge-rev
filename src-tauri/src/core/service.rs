@@ -619,6 +619,12 @@ pub(crate) fn run_privileged_service_action(action: PendingAction) -> Result<()>
     tokio::task::block_in_place(operation).with_context(|| format!("{label} failed"))
 }
 
+fn is_shared_provider_snapshot(destination: &str) -> bool {
+    destination
+        .strip_prefix(crate::enhance::provider_projection::RUNTIME_PREFIX)
+        .is_some_and(|suffix| suffix.starts_with('/'))
+}
+
 /// Builds the same runtime bundle description for both service start and staging.
 async fn collect_service_runtime_bundle(config_file: &Path) -> Result<RuntimeBundle> {
     let verge_config = Config::verge().await;
@@ -627,6 +633,18 @@ async fn collect_service_runtime_bundle(config_file: &Path) -> Result<RuntimeBun
 
     let bin_path = dirs::clash_core_path(&clash_core)?;
     let plan = collect_runtime_bundle(config_file).await?;
+    if plan
+        .remote_providers
+        .iter()
+        .any(|provider| is_shared_provider_snapshot(&provider.destination))
+    {
+        return Err(ServiceStartRefusal {
+            code: ServiceErrorCode::InvalidRuntimeAsset as u16,
+            core_path: bin_path.to_string_lossy().into_owned(),
+            message: "Service cannot seed synchronized HTTP provider snapshots with the installed IPC protocol".into(),
+        }
+        .into());
+    }
     Ok(RuntimeBundle {
         yaml: mihomo_yaml::serialize(&plan.config).context("failed to serialize service runtime config")?,
         assets: plan
@@ -666,7 +684,18 @@ impl StageRequest {
 pub(super) async fn stage_runtime_by_service(config_file: &Path) -> Result<StageRequest> {
     let session = active_service_session()?;
     let credentials = current_owner_credentials()?;
-    let runtime = collect_service_runtime_bundle(config_file).await?;
+    let runtime = match collect_service_runtime_bundle(config_file).await {
+        Ok(runtime) => runtime,
+        Err(error) => {
+            if let Some(refusal) = error.downcast_ref::<ServiceStartRefusal>() {
+                return Ok(StageRequest::Refused {
+                    code: refusal.code,
+                    message: refusal.message.clone(),
+                });
+            }
+            return Err(error);
+        }
+    };
 
     let response = clash_verge_service_ipc::stage_runtime(&credentials, &session, &runtime)
         .await
@@ -1973,13 +2002,50 @@ pub static SERVICE_MANAGER: ServiceManager = ServiceManager;
 mod tests {
     use super::{
         ServiceHealth, ServiceStatus, capture_generation_before, claim_owner_recovery_generation,
-        generate_service_session_token, mark_service_unavailable_after_owner_loss, owner_recovery_policy,
-        session_matches_status,
+        collect_runtime_bundle, generate_service_session_token, is_shared_provider_snapshot,
+        mark_service_unavailable_after_owner_loss, owner_recovery_policy, session_matches_status,
     };
     use crate::core::runstate::{FakeEnv, OwnerRecoveryReason, PendingAction, RunStateStore};
     use anyhow::bail;
     use clash_verge_service_ipc::OwnerSessionProof;
     use std::sync::atomic::{AtomicU64, Ordering};
+
+    #[tokio::test]
+    async fn synchronized_file_assets_are_portable_but_http_seeding_is_explicitly_deferred() -> anyhow::Result<()> {
+        let root = std::env::temp_dir().join(format!("clash-verge-shared-bundle-{}", std::process::id()));
+        let relative = "webdav-sync/runtime/shared/provider/version/providers/local.yaml";
+        let source = root.join(relative);
+        std::fs::create_dir_all(
+            source
+                .parent()
+                .ok_or_else(|| anyhow::anyhow!("missing provider directory"))?,
+        )?;
+        std::fs::write(&source, b"proxies: []\n")?;
+        let config = root.join("config.yaml");
+        std::fs::write(
+            &config,
+            format!("proxy-providers:\n  local:\n    type: file\n    path: {relative}\n"),
+        )?;
+        let bundle = collect_runtime_bundle(&config).await?;
+        assert_eq!(bundle.assets.len(), 1);
+        assert_eq!(bundle.assets[0].destination, relative);
+        assert!(bundle.remote_providers.is_empty());
+        std::fs::write(
+            &config,
+            format!(
+                "proxy-providers:\n  local:\n    type: http\n    url: https://example.com/p.yaml\n    path: {relative}\n"
+            ),
+        )?;
+        let bundle = collect_runtime_bundle(&config).await?;
+        assert!(
+            bundle
+                .remote_providers
+                .iter()
+                .any(|provider| is_shared_provider_snapshot(&provider.destination))
+        );
+        std::fs::remove_dir_all(root)?;
+        Ok(())
+    }
 
     /// A Run State backed by a scripted environment, so these tests never touch the global.
     fn fake_store() -> RunStateStore<FakeEnv> {

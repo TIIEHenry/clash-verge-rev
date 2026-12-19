@@ -27,6 +27,7 @@ import { MiscViewer } from './mods/misc-viewer'
 import { SettingItem, SettingList } from './mods/setting-comp'
 import { ThemeViewer } from './mods/theme-viewer'
 import { UpdateViewer, type UpdateViewerRef } from './mods/update-viewer'
+import { WebdavSyncViewer } from './mods/webdav-sync-viewer'
 
 interface Props {
   onError?: (err: Error) => void
@@ -43,6 +44,7 @@ const SettingVergeAdvanced = ({ onError: _ }: Props) => {
   const updateRef = useRef<UpdateViewerRef>(null)
   const backupRef = useRef<DialogRef>(null)
   const liteModeRef = useRef<DialogRef>(null)
+  const webdavSyncRef = useRef<DialogRef>(null)
 
   const onCheckUpdate = async () => {
     try {
@@ -88,6 +90,7 @@ const SettingVergeAdvanced = ({ onError: _ }: Props) => {
       <UpdateViewer ref={updateRef} />
       <BackupViewer ref={backupRef} />
       <LiteModeViewer ref={liteModeRef} />
+      <WebdavSyncViewer ref={webdavSyncRef} />
 
       <SettingItem
         data-setting-target="settings.components.verge.advanced.fields.backupSetting"
@@ -96,6 +99,18 @@ const SettingVergeAdvanced = ({ onError: _ }: Props) => {
         extra={
           <TooltipIcon
             title={t('settings.components.verge.advanced.tooltips.backupInfo')}
+            sx={{ opacity: '0.7' }}
+          />
+        }
+      />
+
+      <SettingItem
+        data-setting-target="settings.components.verge.advanced.fields.webdavSync"
+        onClick={() => webdavSyncRef.current?.open()}
+        label={t('settings.components.verge.advanced.fields.webdavSync')}
+        extra={
+          <TooltipIcon
+            title={t('settings.components.verge.advanced.tooltips.webdavSync')}
             sx={{ opacity: '0.7' }}
           />
         }

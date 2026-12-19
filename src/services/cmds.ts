@@ -11,6 +11,11 @@ import type {
   JsonValue,
   ListenerProbe,
   ProxyPortSettings,
+  WebdavSyncInspection,
+  WebdavSyncReport,
+  WebdavSyncSettings,
+  WebdavSyncSettingsInput,
+  WebdavSyncStatus,
   UnlockItem,
   ProxyViewV1_Serialize as ProxyViewV1,
   ProfileSelection,
@@ -434,6 +439,40 @@ export async function saveWebdavConfig(
   password: string,
 ) {
   return commands.saveWebdavConfig(url, username, password)
+}
+
+export async function getWebdavSyncSettings(): Promise<WebdavSyncSettings> {
+  return commands.getWebdavSyncSettings()
+}
+
+export async function saveWebdavSyncSettings(
+  input: WebdavSyncSettingsInput,
+): Promise<WebdavSyncSettings> {
+  return commands.saveWebdavSyncSettings(input)
+}
+
+export async function getWebdavSyncStatus(): Promise<WebdavSyncStatus> {
+  return commands.getWebdavSyncStatus()
+}
+
+export async function inspectWebdavSync(): Promise<WebdavSyncInspection> {
+  return commands.inspectWebdavSync()
+}
+
+export async function pullWebdavSync(
+  uuids: string[],
+): Promise<WebdavSyncReport> {
+  return commands.pullWebdavSync(uuids)
+}
+
+export async function pushWebdavSync(
+  uids: string[] = [],
+): Promise<WebdavSyncReport> {
+  return commands.pushWebdavSync(uids)
+}
+
+export async function syncWebdavSync(): Promise<WebdavSyncReport> {
+  return commands.syncWebdavSync()
 }
 
 export async function listWebDavBackup() {

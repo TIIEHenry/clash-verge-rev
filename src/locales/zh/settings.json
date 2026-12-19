@@ -184,7 +184,8 @@
         "tooltips": {
           "backupInfo": "支持本地或 WebDAV 方式备份配置文件",
           "openConfDir": "如果软件运行异常，!备份!并删除此文件夹下的所有文件，重启软件",
-          "liteMode": "关闭 GUI 界面，仅保留内核运行"
+          "liteMode": "关闭 GUI 界面，仅保留内核运行",
+          "webdavSync": "配置跨设备 WebDAV 同步"
         },
         "actions": {
           "copyVersion": "复制 Verge 版本号"
@@ -202,6 +203,7 @@
           "checkUpdates": "检查更新",
           "openDevTools": "开发者工具",
           "liteModeSettings": "轻量模式设置",
+          "webdavSync": "WebDAV 同步",
           "exit": "退出",
           "exportDiagnostics": "导出诊断信息",
           "vergeVersion": "Verge 版本"
@@ -407,6 +409,70 @@
         "actions": "操作",
         "noBackups": "暂无备份",
         "rowsPerPage": "每页行数"
+      }
+    },
+    "webdavSync": {
+      "title": "WebDAV 同步",
+      "fields": {
+        "url": "服务器地址",
+        "username": "用户名",
+        "remotePath": "远端目录",
+        "password": "密码",
+        "passwordSet": "已保存密码，留空保持不变",
+        "passwordWillClear": "保存后将清除已存密码。",
+        "allowPrivateHttp": "允许局域网 HTTP",
+        "autoSync": "自动同步本地改动",
+        "autoSyncCompatibility": "使用此目录的所有设备均升级到兼容版本后，再开启自动同步。"
+      },
+      "actions": {
+        "clearPassword": "清除",
+        "inspect": "检查",
+        "pullAll": "拉取全部",
+        "pullSelected": "拉取所选（{{count}} 项）",
+        "syncAll": "同步全部",
+        "enrollPush": "纳管 {{count}} 项并推送"
+      },
+      "status": {
+        "running": "同步进行中",
+        "pending": "有本地改动等待推送",
+        "ready": "已就绪",
+        "deferred": "有 {{count}} 个配置等待处理"
+      },
+      "inspection": {
+        "remote": "远端配置（{{count}} 项）",
+        "local": "本机配置（{{count}} 项）",
+        "managed": "已纳管",
+        "unsupported": "当前设备不支持",
+        "enrollHint": "已有本机配置需选中并显式纳管。推送也会包含已纳管配置的待同步改动。"
+      },
+      "profileTypes": {
+        "file": "文件配置",
+        "subscription": "链接订阅",
+        "external": "外部配置"
+      },
+      "reasons": {
+        "unsupportedType": "当前设备不支持此配置类型。",
+        "ageDecryptionUnavailable": "当前设备无法解密使用 age 加密的配置。",
+        "invalidSnapshot": "配置快照不完整或无效。",
+        "serviceProviderSeedUnavailable": "服务模式无法导入此配置保存的 HTTP 代理源或规则源数据。",
+        "unlinkedLocalProfile": "本机已有同源配置，请先选中该配置并纳管。",
+        "unreadableRemoteProfile": "远端配置无法读取或当前设备不支持。",
+        "invalidProfileFilename": "远端配置文件名无效。",
+        "missingRemoteProfile": "服务器上已找不到所选配置。",
+        "ambiguousLocalBinding": "本机有多份已纳管的同源配置。",
+        "remoteIdentityConflict": "远端配置与本机配置使用相同标识，但来源不同。",
+        "duplicateLocalEnrollment": "同一来源只能选择一份本机配置纳管。",
+        "localIdentityChanged": "同步过程中，本机配置的来源或类型已变更。"
+      },
+      "messages": {
+        "loadFailed": "无法加载 WebDAV 设置，请关闭后重新打开此窗口重试。",
+        "saveBeforeSync": "请先保存设置，再检查或同步此目录。",
+        "savedButNotApplied": "已保存同步改动，运行中的内核尚未应用。",
+        "saved": "WebDAV 同步设置已保存",
+        "saveFailed": "保存同步设置失败：{{error}}",
+        "completed": "WebDAV 同步完成",
+        "deferred": "同步完成，但有配置暂缓",
+        "failed": "WebDAV 同步失败：{{error}}"
       }
     },
     "misc": {

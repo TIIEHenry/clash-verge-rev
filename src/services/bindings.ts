@@ -186,6 +186,19 @@ export const commands = {
     __TAURI_INVOKE<null>('delete_webdav_backup', { filename }),
   restoreWebdavBackup: (filename: string) =>
     __TAURI_INVOKE<null>('restore_webdav_backup', { filename }),
+  getWebdavSyncSettings: () =>
+    __TAURI_INVOKE<WebdavSyncSettings>('get_webdav_sync_settings'),
+  saveWebdavSyncSettings: (input: WebdavSyncSettingsInput_Deserialize) =>
+    __TAURI_INVOKE<WebdavSyncSettings>('save_webdav_sync_settings', { input }),
+  getWebdavSyncStatus: () =>
+    __TAURI_INVOKE<WebdavSyncStatus_Serialize>('get_webdav_sync_status'),
+  inspectWebdavSync: () =>
+    __TAURI_INVOKE<WebdavSyncInspection_Serialize>('inspect_webdav_sync'),
+  pullWebdavSync: (uuids: string[]) =>
+    __TAURI_INVOKE<WebdavSyncReport>('pull_webdav_sync', { uuids }),
+  pushWebdavSync: (uids: string[]) =>
+    __TAURI_INVOKE<WebdavSyncReport>('push_webdav_sync', { uids }),
+  syncWebdavSync: () => __TAURI_INVOKE<WebdavSyncReport>('sync_webdav_sync'),
   getUnlockItems: () =>
     __TAURI_INVOKE<UnlockItem_Serialize[]>('get_unlock_items'),
   checkMediaUnlock: (onComplete: Channel<UnlockItem_Deserialize>) =>
@@ -1175,6 +1188,7 @@ export type VergeEventPayloads_Deserialize = {
   'profile-update-completed': ProfileUpdatePayload
   'verge://run-state-changed': RunStateView_Deserialize
   'verge://pending-failures-changed': null
+  'verge://webdav-sync-status-changed': WebdavSyncStatus_Deserialize
 }
 
 export type VergeEventPayloads_Serialize = {
@@ -1189,11 +1203,122 @@ export type VergeEventPayloads_Serialize = {
   'profile-update-completed': ProfileUpdatePayload
   'verge://run-state-changed': RunStateView_Serialize
   'verge://pending-failures-changed': null
+  'verge://webdav-sync-status-changed': WebdavSyncStatus_Serialize
 }
 
 export type WebDavFile = {
   href: string
   last_modified: string
+}
+
+export type WebdavSyncDeferred = {
+  uuid: string
+  name: string
+  reason: string
+}
+
+export type WebdavSyncInspection =
+  | WebdavSyncInspection_Serialize
+  | WebdavSyncInspection_Deserialize
+
+export type WebdavSyncInspection_Deserialize = {
+  remoteProfiles: WebdavSyncProfile_Deserialize[]
+  localProfiles: WebdavSyncProfile_Deserialize[]
+}
+
+export type WebdavSyncInspection_Serialize = {
+  remoteProfiles: WebdavSyncProfile_Serialize[]
+  localProfiles: WebdavSyncProfile_Serialize[]
+}
+
+export type WebdavSyncProfile =
+  | WebdavSyncProfile_Serialize
+  | WebdavSyncProfile_Deserialize
+
+export type WebdavSyncProfile_Deserialize = {
+  uuid: string
+  name: string
+  profileType: string
+  source: string
+  localUid?: string | null
+  supported: boolean
+  reason?: string | null
+  hasProviders: boolean
+}
+
+export type WebdavSyncProfile_Serialize = {
+  uuid: string
+  name: string
+  profileType: string
+  source: string
+  localUid: string | null
+  supported: boolean
+  reason: string | null
+  hasProviders: boolean
+}
+
+export type WebdavSyncReport = {
+  downloaded: number
+  uploaded: number
+  removed: number
+  deferred: WebdavSyncDeferred[]
+  savedButNotApplied: boolean
+  message: string
+}
+
+export type WebdavSyncSettings = {
+  url: string
+  username: string
+  remotePath: string
+  passwordSet: boolean
+  allowPrivateHttp: boolean
+  autoSync: boolean
+}
+
+export type WebdavSyncSettingsInput =
+  | WebdavSyncSettingsInput_Serialize
+  | WebdavSyncSettingsInput_Deserialize
+
+export type WebdavSyncSettingsInput_Deserialize = {
+  url: string
+  username: string
+  remotePath: string
+  password?: string | null
+  allowPrivateHttp: boolean
+  autoSync?: boolean
+}
+
+export type WebdavSyncSettingsInput_Serialize = {
+  url: string
+  username: string
+  remotePath: string
+  password: string | null
+  allowPrivateHttp: boolean
+  autoSync: boolean
+}
+
+export type WebdavSyncStatus =
+  | WebdavSyncStatus_Serialize
+  | WebdavSyncStatus_Deserialize
+
+export type WebdavSyncStatus_Deserialize = {
+  busy: boolean
+  lastReadAt?: string | null
+  lastSuccessAt?: string | null
+  lastError?: string | null
+  managedProfiles: number
+  pendingPush: boolean
+  deferred: WebdavSyncDeferred[]
+}
+
+export type WebdavSyncStatus_Serialize = {
+  busy: boolean
+  lastReadAt: string | null
+  lastSuccessAt: string | null
+  lastError: string | null
+  managedProfiles: number
+  pendingPush: boolean
+  deferred: WebdavSyncDeferred[]
 }
 
 export type YamlMapping = { [key in string]: JsonValue }

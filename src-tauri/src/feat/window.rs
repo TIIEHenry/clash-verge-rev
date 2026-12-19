@@ -178,6 +178,7 @@ pub async fn quit() {
 }
 
 pub async fn clean_async() -> CleanupResult {
+    super::webdav_sync_scheduler::suspend().await;
     let stop_error = Mutex::new(None);
     let mut result = run_interactive_cleanup_transition(
         || async {
@@ -199,6 +200,9 @@ pub async fn clean_async() -> CleanupResult {
     )
     .await;
     result.stop_error = stop_error.into_inner();
+    if !result.core_stopped {
+        super::webdav_sync_scheduler::resume();
+    }
 
     logging!(
         info,

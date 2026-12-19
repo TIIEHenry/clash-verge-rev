@@ -13,6 +13,8 @@ mod proxy_chain;
 pub(crate) mod proxy_view;
 mod subscription;
 mod tun;
+pub mod webdav_sync;
+pub mod webdav_sync_scheduler;
 mod window;
 
 // Re-export all functions from modules
@@ -28,4 +30,5 @@ pub use proxy::*;
 pub use proxy_chain::*;
 pub use subscription::update_profile;
 pub use tun::*;
+pub use webdav_sync::*;
 pub use window::*;

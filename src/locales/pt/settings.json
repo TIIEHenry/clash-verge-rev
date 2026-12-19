@@ -184,7 +184,8 @@
         "tooltips": {
           "backupInfo": "Suporta backup local ou via WebDAV dos arquivos de configuração",
           "openConfDir": "Se o software funcionar de forma anormal, FAÇA BACKUP e exclua todos os arquivos desta pasta e reinicie o software",
-          "liteMode": "Fecha a interface gráfica e mantém apenas o núcleo em execução"
+          "liteMode": "Fecha a interface gráfica e mantém apenas o núcleo em execução",
+          "webdavSync": "Configure cross-device WebDAV synchronization"
         },
         "actions": {
           "copyVersion": "Copiar Versão"
@@ -202,6 +203,7 @@
           "checkUpdates": "Verificar Atualizações",
           "openDevTools": "Ferramentas de Desenvolvedor",
           "liteModeSettings": "Configurações do Modo Leve",
+          "webdavSync": "WebDAV Synchronization",
           "exit": "Sair",
           "exportDiagnostics": "Exportar Informações de Diagnóstico",
           "vergeVersion": "Versão do Verge"
@@ -407,6 +409,70 @@
         "actions": "Ações",
         "noBackups": "Nenhum backup disponível",
         "rowsPerPage": "Linhas por página"
+      }
+    },
+    "webdavSync": {
+      "title": "WebDAV synchronization",
+      "fields": {
+        "url": "Server URL",
+        "username": "Username",
+        "remotePath": "Remote folder",
+        "password": "Password",
+        "passwordSet": "Stored password is unchanged",
+        "passwordWillClear": "Saving will clear the stored password.",
+        "allowPrivateHttp": "Allow private HTTP",
+        "autoSync": "Sync changes automatically",
+        "autoSyncCompatibility": "Enable automatic sync once every device using this folder runs a compatible version."
+      },
+      "actions": {
+        "clearPassword": "Clear",
+        "inspect": "Inspect",
+        "pullAll": "Pull all",
+        "pullSelected": "Pull selected ({{count}})",
+        "syncAll": "Sync all",
+        "enrollPush": "Add {{count}} and push"
+      },
+      "status": {
+        "running": "Synchronization is running",
+        "pending": "Local changes are waiting to be pushed",
+        "ready": "Ready",
+        "deferred": "{{count}} profiles are waiting for attention"
+      },
+      "inspection": {
+        "remote": "Remote profiles ({{count}})",
+        "local": "Local profiles ({{count}})",
+        "managed": "Already managed",
+        "unsupported": "Unsupported on this device",
+        "enrollHint": "To sync existing local profiles, select them and add them. The push also includes changes to already managed profiles."
+      },
+      "profileTypes": {
+        "file": "File profile",
+        "subscription": "URL subscription",
+        "external": "External profile"
+      },
+      "reasons": {
+        "unsupportedType": "This profile type is unsupported.",
+        "ageDecryptionUnavailable": "This device cannot decrypt age-encrypted profiles.",
+        "invalidSnapshot": "The profile snapshot is incomplete or invalid.",
+        "serviceProviderSeedUnavailable": "Service mode cannot import the saved HTTP provider data for this profile.",
+        "unlinkedLocalProfile": "A matching local profile exists. Select it for enrollment before syncing.",
+        "unreadableRemoteProfile": "The remote profile is unreadable or unsupported.",
+        "invalidProfileFilename": "The remote profile filename is invalid.",
+        "missingRemoteProfile": "The selected profile could no longer be found on the server.",
+        "ambiguousLocalBinding": "More than one managed local profile matches this source.",
+        "remoteIdentityConflict": "The remote profile identifier matches a local profile from a different source.",
+        "duplicateLocalEnrollment": "Select only one local profile with this source for enrollment.",
+        "localIdentityChanged": "The local profile source or type changed during synchronization."
+      },
+      "messages": {
+        "loadFailed": "Could not load WebDAV settings. Close and reopen this dialog to retry.",
+        "saveBeforeSync": "Save your settings before checking or syncing this folder.",
+        "savedButNotApplied": "Changes were saved. The running core has yet to apply them.",
+        "saved": "WebDAV synchronization settings saved",
+        "saveFailed": "Failed to save synchronization settings: {{error}}",
+        "completed": "WebDAV synchronization completed",
+        "deferred": "Synchronization completed with deferred profiles",
+        "failed": "WebDAV synchronization failed: {{error}}"
       }
     },
     "misc": {

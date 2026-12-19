@@ -202,15 +202,15 @@ fn new_seq_item(prefix: &str, kind: CompanionKind, template: &str) -> PrfItem {
     )
 }
 
-fn from_rules() -> PrfItem {
+pub(super) fn from_rules() -> PrfItem {
     new_seq_item("r", CompanionKind::Rules, tmpl::ITEM_RULES)
 }
 
-fn from_proxies() -> PrfItem {
+pub(super) fn from_proxies() -> PrfItem {
     new_seq_item("p", CompanionKind::Proxies, tmpl::ITEM_PROXIES)
 }
 
-fn from_groups() -> PrfItem {
+pub(super) fn from_groups() -> PrfItem {
     new_seq_item("g", CompanionKind::Groups, tmpl::ITEM_GROUPS)
 }
 

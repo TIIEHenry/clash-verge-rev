@@ -88,6 +88,8 @@ reqwest_dav = "0.4.0"
 aes-gcm = { version = "0.11.1" }
 base64 = "0.23.1"
 getrandom = "0.4.4"
+sha2 = { workspace = true }
+md-5 = "0.10.6"
 futures = { workspace = true }
 gethostname = "1.1.0"
 tauri-plugin-notification = "2.8.1"

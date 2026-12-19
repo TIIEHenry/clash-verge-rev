@@ -90,6 +90,7 @@ async fn resolve_setup() {
         init_auto_lightweight_boot(),
         init_auto_backup(),
     );
+    feat::webdav_sync_scheduler::start();
 
     Handle::refresh_clash();
     refresh_tray_menu().await;

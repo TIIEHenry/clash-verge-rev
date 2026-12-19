@@ -514,6 +514,7 @@ const settingsCatalog: readonly SettingEntry[] = [
   ...group(advanced, {
     'settings.components.verge.advanced.fields.backupSetting':
       'backup setting ',
+    'settings.components.verge.advanced.fields.webdavSync': 'WebDAV sync 同步',
   }),
   ...group(backup, {
     'settings.modals.backup.actions.backup': 'backup',

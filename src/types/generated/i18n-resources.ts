@@ -752,6 +752,7 @@ export interface TranslationResources {
               openLogsDir: string
               runtimeConfig: string
               vergeVersion: string
+              webdavSync: string
             }
             notifications: {
               latestVersion: string
@@ -762,6 +763,7 @@ export interface TranslationResources {
               backupInfo: string
               liteMode: string
               openConfDir: string
+              webdavSync: string
             }
           }
           basic: {
@@ -1273,6 +1275,70 @@ export interface TranslationResources {
           }
           messages: {
             available: string
+          }
+          title: string
+        }
+        webdavSync: {
+          actions: {
+            clearPassword: string
+            enrollPush: string
+            inspect: string
+            pullAll: string
+            pullSelected: string
+            syncAll: string
+          }
+          fields: {
+            allowPrivateHttp: string
+            autoSync: string
+            autoSyncCompatibility: string
+            password: string
+            passwordSet: string
+            passwordWillClear: string
+            remotePath: string
+            url: string
+            username: string
+          }
+          inspection: {
+            enrollHint: string
+            local: string
+            managed: string
+            remote: string
+            unsupported: string
+          }
+          messages: {
+            completed: string
+            deferred: string
+            failed: string
+            loadFailed: string
+            saveBeforeSync: string
+            saved: string
+            savedButNotApplied: string
+            saveFailed: string
+          }
+          profileTypes: {
+            external: string
+            file: string
+            subscription: string
+          }
+          reasons: {
+            ageDecryptionUnavailable: string
+            ambiguousLocalBinding: string
+            duplicateLocalEnrollment: string
+            invalidProfileFilename: string
+            invalidSnapshot: string
+            localIdentityChanged: string
+            missingRemoteProfile: string
+            remoteIdentityConflict: string
+            serviceProviderSeedUnavailable: string
+            unlinkedLocalProfile: string
+            unreadableRemoteProfile: string
+            unsupportedType: string
+          }
+          status: {
+            deferred: string
+            pending: string
+            ready: string
+            running: string
           }
           title: string
         }

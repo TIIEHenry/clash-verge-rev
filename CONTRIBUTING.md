@@ -213,6 +213,9 @@ cargo make rust-validate
 pnpm lint
 ```
 
+See [WebDAV sync development](docs/webdav-sync-development.md) for focused
+tests, IPC generation, and lifecycle boundaries.
+
 **Code formatting:**
 
 ```bash

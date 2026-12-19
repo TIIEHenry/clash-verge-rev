@@ -10,6 +10,7 @@ pub mod profiles;
 pub mod runtime;
 pub(crate) mod snapshot;
 mod verge;
+pub(crate) mod webdav_sync;
 
 pub(crate) use self::config::Config;
 pub(crate) use self::prfitem::{

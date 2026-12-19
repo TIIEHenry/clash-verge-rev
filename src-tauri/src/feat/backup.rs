@@ -145,17 +145,23 @@ async fn restore_backup_archive(path: PathBuf) -> Result<()> {
     };
 
     let home_dir = app_home_dir()?;
-    AsyncHandler::spawn_blocking(move || -> Result<()> {
+    let (mut zip, home_dir) = AsyncHandler::spawn_blocking(move || -> Result<_> {
         let file = std::fs::File::open(&path)?;
         let mut zip = zip::ZipArchive::new(file)?;
-        zip.extract(&home_dir)?;
-        Ok(())
+        backup::validate_portable_backup(&mut zip, &home_dir)?;
+        Ok((zip, home_dir))
     })
     .await
-    .map_err(|join| anyhow!("backup extraction task failed: {join}"))??;
+    .map_err(|join| anyhow!("backup validation task failed: {join}"))??;
 
-    let _profile_write = crate::config::profiles::PROFILE_WRITE_LOCK.lock().await;
-    finalize_restored_verge_config(webdav_url, webdav_username, webdav_password).await
+    Box::pin(super::webdav_sync_scheduler::restoring(async {
+        let bindings = AsyncHandler::spawn_blocking(move || backup::extract_portable_backup(&mut zip, &home_dir))
+            .await
+            .map_err(|join| anyhow!("backup extraction task failed: {join}"))??;
+        crate::config::webdav_sync::restore_portable_bindings(bindings.unwrap_or_default()).await?;
+        finalize_restored_verge_config(webdav_url, webdav_username, webdav_password).await
+    }))
+    .await
 }
 
 #[tracing::instrument(skip_all, level = "info", fields(filename = %filename))]

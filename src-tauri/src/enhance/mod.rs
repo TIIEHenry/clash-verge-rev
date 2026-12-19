@@ -1,4 +1,5 @@
 mod chain;
+pub(crate) mod provider_projection;
 pub(crate) mod proxy_chain;
 
 use self::chain::load_chain_item;
@@ -182,6 +183,9 @@ pub async fn render_runtime_config(
     let profile_uid = profiles.current.as_deref().unwrap_or_default();
     let settings = get_config_values(profile_uid).await;
     let profile = collect_profile_items(profiles).await?;
+    let shared_provider_source = crate::config::webdav_sync::asset_dir_for_uid(profile_uid)
+        .await?
+        .map(|assets| (assets, profile.config.clone()));
     let dns_override = DnsOverrideState::new(
         profile_uid,
         dns_override_source(profile_uid, &profile.config)?,
@@ -202,6 +206,19 @@ pub async fn render_runtime_config(
     .await;
     if let Ok(item) = profiles.get_item(profile_uid) {
         proxy_chain::apply(&mut config, item);
+    }
+    if let Some((assets, shared_source)) = shared_provider_source {
+        let uuid = assets
+            .file_name()
+            .and_then(|name| name.to_str())
+            .context("invalid_sync_asset_directory")?;
+        provider_projection::project_profile_providers(
+            &shared_source,
+            &mut config,
+            &assets,
+            &dirs::app_home_dir()?,
+            uuid,
+        )?;
     }
     notify_discarded_keys(discarded_keys);
 

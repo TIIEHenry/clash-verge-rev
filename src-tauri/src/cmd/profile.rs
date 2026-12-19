@@ -155,7 +155,11 @@ pub async fn update_profile(index: std::string::String, option: Option<PrfOption
 #[specta::specta]
 pub async fn delete_profile(index: std::string::String) -> CmdResult {
     let index: String = index.into();
+    let deleted_uid = index.clone();
     let profile_write_guard = PROFILE_WRITE_LOCK.lock().await;
+    crate::config::webdav_sync::check_remote_delete(&index)
+        .await
+        .stringify_err()?;
 
     let profiles = Config::profiles().await;
     let result = profiles
@@ -188,6 +192,9 @@ pub async fn delete_profile(index: std::string::String) -> CmdResult {
             return Err(coded_error("PROFILE_DELETE_FAILED", outcome));
         }
     };
+    crate::config::webdav_sync::note_deleted(&deleted_uid)
+        .await
+        .stringify_err()?;
     if should_update {
         profiles::activate_selected_nodes();
     }

@@ -172,6 +172,7 @@ pub(crate) async fn append_profile(item: &mut PrfItem) -> Result<()> {
 }
 
 pub(super) async fn append_to_profile_index(profiles: &Draft<IProfiles>, item: &mut PrfItem) -> Result<()> {
+    let _write_guard = PROFILE_WRITE_LOCK.lock().await;
     profiles
         .with_data_modify(|mut profiles| async move {
             append_item(&mut profiles, item).await?;
@@ -181,15 +182,18 @@ pub(super) async fn append_to_profile_index(profiles: &Draft<IProfiles>, item: &
 }
 
 pub(crate) async fn patch_profile_item(index: &str, item: &PrfItem) -> Result<()> {
+    let _write_guard = PROFILE_WRITE_LOCK.lock().await;
     with_profiles_edit(|mut profiles| async move {
         profiles.patch_item(index, item)?;
         save_profiles(&profiles).await?;
         Ok(profiles)
     })
-    .await
+    .await?;
+    super::webdav_sync::note_change(index).await
 }
 
 pub(crate) async fn reorder_profiles(active_id: &str, over_id: &str) -> Result<()> {
+    let _write_guard = PROFILE_WRITE_LOCK.lock().await;
     with_profiles_edit(|mut profiles| async move {
         if profiles.reorder(active_id, over_id) {
             save_profiles(&profiles).await?;
@@ -204,6 +208,7 @@ pub(crate) async fn save_committed_profiles() -> Result<()> {
 }
 
 pub(crate) async fn save_remote_refresh(uid: &str, url: &str, refresh: RemoteProfileRefresh) -> Result<()> {
+    let _write_guard = PROFILE_WRITE_LOCK.lock().await;
     with_profiles_edit(|mut profiles| async move {
         let profile = profiles.get_item_mut(uid)?;
         profile.apply_remote_refresh(url, refresh.extra, refresh.home, refresh.updated, &refresh.option)?;
@@ -217,7 +222,8 @@ pub(crate) async fn save_remote_refresh(uid: &str, url: &str, refresh: RemotePro
         save_profiles(&profiles).await?;
         Ok(profiles)
     })
-    .await
+    .await?;
+    super::webdav_sync::note_change(uid).await
 }
 
 fn selected_group<'a>(snapshot: &'a Proxies, name: &str) -> Option<SelectedGroup<'a>> {

@@ -18,6 +18,10 @@
   },
   "formatter": {
     "enabled": true,
+    "includes": [
+      "**",
+      "!src-tauri/src/core/webdav_sync/fixtures/cross-client-v1.json"
+    ],
     "indentStyle": "space",
     "indentWidth": 2,
     "lineWidth": 80,
