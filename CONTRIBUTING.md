@@ -154,6 +154,28 @@ evidence for the affected behavior.
    the code before changing it; return fixes to the implementer when working
    with a separate reviewer.
 
+### Syncing a Fork with Upstream
+
+If the fork lacks an `upstream` remote, add the official development branch.
+
+```bash
+git remote add -t dev upstream https://github.com/clash-verge-rev/clash-verge-rev.git
+```
+
+From the fork's local `dev` checkout, inspect the incoming commits and check
+for overlap with local changes before fast-forwarding.
+
+```bash
+git fetch --no-tags upstream
+git log --oneline HEAD..upstream/dev
+git diff --name-only HEAD upstream/dev
+git status --short
+git merge --ff-only upstream/dev
+```
+
+If local edits overlap, port them onto `upstream/dev` in a detached worktree
+and validate the result before updating the working checkout.
+
 ### Choosing Validation
 
 Use existing checks appropriate to the affected paths; this is not a requirement
